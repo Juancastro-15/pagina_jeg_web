@@ -2163,55 +2163,42 @@
                 return;
             }
 
-            const escaparCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-
-            const encabezados = [
-                "ID",
-                "Nombre",
-                "Indicativo",
-                "Telefono",
-                "Correo",
-                "Servicio",
-                "Fecha de Visita",
-                "Acompanamiento",
-                "Barrio",
-                "Observaciones",
-                "Estado",
-                "Fecha de Registro"
-            ];
-
-            const filas = primerasVisitasFiltradas.map(v => {
+            const filasHtml = primerasVisitasFiltradas.map(v => {
                 const fechaVisita = v.visit_date ? String(v.visit_date).slice(0, 10) : "";
                 const estadoTexto = v.attended ? "Recibido" : "Pendiente";
                 const fechaRegistro = v.created_at ? new Date(v.created_at).toLocaleString("es-CO") : "";
 
-                return [
-                    escaparCsv(v.id ?? ""),
-                    escaparCsv(v.name ?? ""),
-                    escaparCsv(v.phone_code || "+57"),
-                    escaparCsv(v.phone ?? ""),
-                    escaparCsv(v.email ?? ""),
-                    escaparCsv(v.service ?? ""),
-                    escaparCsv(fechaVisita),
-                    escaparCsv(v.companions ?? ""),
-                    escaparCsv(v.neighborhood ?? ""),
-                    escaparCsv(v.notes ?? ""),
-                    escaparCsv(estadoTexto),
-                    escaparCsv(fechaRegistro)
-                ].join(";");
-            });
+                return `
+                    <tr>
+                        <td>${escaparHtml(v.id ?? "")}</td>
+                        <td>${escaparHtml(v.name ?? "")}</td>
+                        <td>${escaparHtml((v.phone_code || "+57") + " " + (v.phone ?? ""))}</td>
+                        <td>${escaparHtml(v.email ?? "")}</td>
+                        <td>${escaparHtml(v.service ?? "")}</td>
+                        <td>${escaparHtml(fechaVisita)}</td>
+                        <td>${escaparHtml(v.companions ?? "")}</td>
+                        <td>${escaparHtml(v.neighborhood ?? "")}</td>
+                        <td>${escaparHtml(v.notes ?? "")}</td>
+                        <td style="font-weight:bold; color:${v.attended ? "#15803d" : "#b45309"};">${escaparHtml(estadoTexto)}</td>
+                        <td>${escaparHtml(fechaRegistro)}</td>
+                    </tr>
+                `;
+            }).join("");
 
-            const csvString = "\uFEFF" + [encabezados.map(escaparCsv).join(";"), ...filas].join("\r\n");
-            const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
+            const resumenHtml = `
+                <tr class="total-row">
+                    <td colspan="11">Total de primeras visitas en esta exportación: ${primerasVisitasFiltradas.length}</td>
+                </tr>
+            `;
 
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `primeras_visitas_jehova_es_gloria_${new Date().toISOString().split("T")[0]}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            descargarHojaExcel(
+                "primeras_visitas_jehova_es_gloria",
+                "Iglesia Jehová es Gloria — Registro de Primeras Visitas",
+                `Generado el ${new Date().toLocaleDateString("es-CO")}`,
+                ["ID", "Nombre", "Teléfono", "Correo", "Servicio", "Fecha de Visita", "Acompañamiento", "Barrio", "Observaciones", "Estado", "Fecha de Registro"],
+                filasHtml,
+                resumenHtml
+            );
         }
 
         async function marcarVisitaAtendida(id, attended) {
@@ -2524,32 +2511,121 @@
             });
         }
 
+        // ==========================================
+        // EXPORTACIÓN CON DISEÑO LIMPIO PARA EXCEL (.xls)
+        // ==========================================
+        function descargarHojaExcel(nombreBase, tituloReporte, subtituloReporte, encabezados, filasHtml, resumenHtml = "") {
+            const tablaHtml = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:x="urn:schemas-microsoft-com:office:excel"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        body { font-family: Calibri, Arial, sans-serif; color: #1e293b; }
+                        .title { font-size: 16pt; font-weight: bold; color: #0f2a5e; }
+                        .subtitle { font-size: 10pt; color: #475569; margin-bottom: 12px; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th {
+                            background-color: #1d4ed8;
+                            color: #ffffff;
+                            font-weight: bold;
+                            border: 1px solid #cbd5e1;
+                            padding: 8px 10px;
+                            text-align: left;
+                        }
+                        td {
+                            border: 1px solid #cbd5e1;
+                            padding: 7px 10px;
+                            vertical-align: top;
+                            mso-number-format: "\\@";
+                        }
+                        tr:nth-child(even) td { background-color: #f8fafc; }
+                        .total-row td {
+                            background-color: #eff6ff;
+                            font-weight: bold;
+                            color: #0f2a5e;
+                            border-top: 2px solid #1d4ed8;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="title">${escaparHtml(tituloReporte)}</div>
+                    <div class="subtitle">${escaparHtml(subtituloReporte)}</div>
+                    <table>
+                        <thead>
+                            <tr>${encabezados.map(h => `<th>${escaparHtml(h)}</th>`).join("")}</tr>
+                        </thead>
+                        <tbody>
+                            ${filasHtml}
+                            ${resumenHtml}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(["\uFEFF" + tablaHtml], {
+                type: "application/vnd.ms-excel;charset=utf-8;"
+            });
+            const url = URL.createObjectURL(blob);
+            const fechaHoy = new Date().toISOString().split("T")[0];
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${nombreBase}_${fechaHoy}.xls`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
         function exportarAExcel() {
-            if (transaccionesGlobales.length === 0) {
+            if (!Array.isArray(transaccionesGlobales) || transaccionesGlobales.length === 0) {
                 alert("No hay datos para exportar.");
                 return;
             }
 
-            let csvContent = "data:text/csv;charset=utf-8,Tipo,Monto,Donante,Metodo de Pago,Referencia,Fecha\r\n";
-            transaccionesGlobales.forEach(tx => {
-                const fila = [
-                    tx.type,
-                    tx.amount,
-                    `"${tx.donor_name || 'Anónimo'}"`,
-                    `"${tx.payment_method}"`,
-                    `"${tx.reference || 'N/A'}"`,
-                    tx.date ? tx.date.split("T")[0] : ""
-                ].join(",");
-                csvContent += fila + "\r\n";
-            });
+            let sumaIngresos = 0;
+            let sumaEgresos = 0;
 
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `reporte_contable_jehova_es_gloria_${new Date().toISOString().split('T')[0]}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const filasHtml = transaccionesGlobales.map(tx => {
+                const monto = parseFloat(tx.amount || 0);
+                const tipo = (tx.type || "").trim();
+                const esEgreso = tipo.toLowerCase().includes("egreso") || tipo.toLowerCase().includes("gasto");
+                if (esEgreso) sumaEgresos += monto;
+                else sumaIngresos += monto;
+
+                const fecha = tx.date ? tx.date.split("T")[0] : "";
+                return `
+                    <tr>
+                        <td>${escaparHtml(tx.type || "")}</td>
+                        <td style="text-align:right; color:${esEgreso ? "#dc2626" : "#15803d"}; font-weight:bold;">$${monto.toLocaleString("es-CO")}</td>
+                        <td>${escaparHtml(tx.donor_name || "Anónimo")}</td>
+                        <td>${escaparHtml(tx.payment_method || "")}</td>
+                        <td>${escaparHtml(tx.reference || "N/A")}</td>
+                        <td>${escaparHtml(fecha)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const balance = sumaIngresos - sumaEgresos;
+            const resumenHtml = `
+                <tr class="total-row">
+                    <td>BALANCE NETO</td>
+                    <td style="text-align:right;">$${balance.toLocaleString("es-CO")}</td>
+                    <td colspan="4">Ingresos: $${sumaIngresos.toLocaleString("es-CO")} | Egresos: $${sumaEgresos.toLocaleString("es-CO")}</td>
+                </tr>
+            `;
+
+            descargarHojaExcel(
+                "reporte_contable_jehova_es_gloria",
+                "Iglesia Jehová es Gloria — Reporte Contable",
+                `Generado el ${new Date().toLocaleDateString("es-CO")} | Total registros: ${transaccionesGlobales.length}`,
+                ["Tipo", "Monto ($ COP)", "Feligrés / Responsable", "Método de Pago", "Referencia", "Fecha"],
+                filasHtml,
+                resumenHtml
+            );
         }
 
         function imprimirReporteLimpio() {
@@ -2819,22 +2895,40 @@
         }
 
         function exportarInscritosExcel() {
-            if (inscripcionesFiltradas.length === 0) {
+            if (!Array.isArray(inscripcionesFiltradas) || inscripcionesFiltradas.length === 0) {
                 alert("No hay inscritos en la vista actual para exportar.");
                 return;
             }
-            let csv = "data:text/csv;charset=utf-8,Evento,Asistente,Telefono,Correo,Tipo,Fecha de Registro\r\n";
-            inscripcionesFiltradas.forEach(r => {
+
+            const filasHtml = inscripcionesFiltradas.map(r => {
                 const tipo = r.receipt_url ? "Con Comprobante" : "Gratuito";
                 const fecha = r.created_at ? r.created_at.split("T")[0] : "";
-                csv += [`"${r.event_title || ''}"`, `"${r.name || ''}"`, `"${r.phone || ''}"`, `"${r.email || ''}"`, tipo, fecha].join(",") + "\r\n";
-            });
-            const link = document.createElement("a");
-            link.setAttribute("href", encodeURI(csv));
-            link.setAttribute("download", `inscritos_eventos_${new Date().toISOString().split('T')[0]}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+                return `
+                    <tr>
+                        <td>${escaparHtml(r.event_title || "")}</td>
+                        <td>${escaparHtml(r.name || "")}</td>
+                        <td>${escaparHtml(r.phone || "")}</td>
+                        <td>${escaparHtml(r.email || "")}</td>
+                        <td style="font-weight:bold; color:${r.receipt_url ? "#b45309" : "#15803d"};">${escaparHtml(tipo)}</td>
+                        <td>${escaparHtml(fecha)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const resumenHtml = `
+                <tr class="total-row">
+                    <td colspan="6">Total de inscritos en esta exportación: ${inscripcionesFiltradas.length}</td>
+                </tr>
+            `;
+
+            descargarHojaExcel(
+                "inscritos_eventos",
+                "Iglesia Jehová es Gloria — Listado de Inscritos a Eventos",
+                `Generado el ${new Date().toLocaleDateString("es-CO")}`,
+                ["Evento", "Asistente", "Teléfono", "Correo", "Tipo de Entrada", "Fecha de Registro"],
+                filasHtml,
+                resumenHtml
+            );
         }
     </script>
 </body>
