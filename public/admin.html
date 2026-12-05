@@ -660,49 +660,129 @@
 
         <!-- SECCIÓN NUEVA: Gestor de Primeras Visitas (Soy Nuevo / Planifica tu Visita) -->
         <div id="section-visitas" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <!-- Encabezado y Acciones Administrativas -->
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-r from-sky-50/90 via-blue-50/60 to-indigo-50/50 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <span class="text-xs font-bold text-sky-600 uppercase tracking-wider">Ujieres y Protocolo</span>
-                    <h2 class="text-2xl font-extrabold text-slate-900">Registro de Primeras Visitas</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Consulta quiénes avisaron que asistirán por primera vez, confirma su bienvenida o contáctalos por WhatsApp.</p>
+                    <span class="bg-sky-100 text-sky-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Ujieres, Protocolo y Seguimiento</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">👋 Registro de Primeras Visitas</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Filtra por servicio, fecha o estado, exporta el listado en Excel y coordina el recibimiento o contacto por WhatsApp.</p>
                 </div>
-                <button type="button" onclick="cargarPrimerasVisitas()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
-                    <span>🔄 Actualizar lista</span>
-                </button>
-            </div>
-
-            <!-- Tarjetas de Resumen Rápido -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                    <p class="text-xs font-bold text-slate-400 uppercase">Total Registrados</p>
-                    <p id="stat-visitas-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-                </div>
-                <div class="bg-white p-5 rounded-2xl border border-amber-200 bg-amber-50/30 shadow-sm">
-                    <p class="text-xs font-bold text-amber-700 uppercase">Por Recibir / Pendientes</p>
-                    <p id="stat-visitas-pendientes" class="text-2xl font-extrabold text-amber-800 mt-1">0</p>
-                </div>
-                <div class="bg-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/30 shadow-sm">
-                    <p class="text-xs font-bold text-emerald-700 uppercase">Bienvenida Realizada</p>
-                    <p id="stat-visitas-atendidas" class="text-2xl font-extrabold text-emerald-800 mt-1">0</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportarPrimerasVisitasExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                        <span>📥 Exportar Excel</span>
+                    </button>
+                    <button type="button" onclick="cargarPrimerasVisitas()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                        <span>🔄 Actualizar</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Buscador y Filtro -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
-                <input
-                  type="text"
-                  id="filtro-visitas-texto"
-                  oninput="renderizarPrimerasVisitas()"
-                  placeholder="Buscar por nombre, teléfono, servicio o barrio..."
-                  class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm">
-                <select
-                  id="filtro-visitas-estado"
-                  onchange="renderizarPrimerasVisitas()"
-                  class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm font-semibold text-slate-700">
-                    <option value="todos">Todos los registros</option>
-                    <option value="pendientes">Solo pendientes</option>
-                    <option value="atendidos">Ya recibidos</option>
-                </select>
+            <!-- Tarjetas de Resumen / KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Registrados</span>
+                        <p id="stat-visitas-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 grid place-items-center text-lg">📋</div>
+                </div>
+                <div class="bg-amber-50/40 p-5 rounded-2xl border border-amber-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">Por Recibir / Pendientes</span>
+                        <p id="stat-visitas-pendientes" class="text-2xl font-extrabold text-amber-800 mt-1">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 grid place-items-center text-lg">⏳</div>
+                </div>
+                <div class="bg-emerald-50/40 p-5 rounded-2xl border border-emerald-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">Bienvenida Realizada</span>
+                        <p id="stat-visitas-atendidas" class="text-2xl font-extrabold text-emerald-800 mt-1">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 grid place-items-center text-lg">✅</div>
+                </div>
+                <div class="bg-blue-50/40 p-5 rounded-2xl border border-blue-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wider block">En Vista Actual</span>
+                        <p id="stat-visitas-filtradas" class="text-2xl font-extrabold text-blue-800 mt-1">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 grid place-items-center text-lg">🔎</div>
+                </div>
+            </div>
+
+            <!-- Barra de Búsqueda y Filtración Inteligente -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-5">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Búsqueda Inteligente</label>
+                        <input
+                          type="text"
+                          id="filtro-visitas-texto"
+                          oninput="filtrarPrimerasVisitas()"
+                          placeholder="Nombre, teléfono, correo, servicio, compañía, barrio o nota..."
+                          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm">
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Estado de Recepción</label>
+                        <select
+                          id="filtro-visitas-estado"
+                          onchange="filtrarPrimerasVisitas()"
+                          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-xs font-bold text-slate-700">
+                            <option value="todos">Todos los estados</option>
+                            <option value="pendientes">Pendientes por recibir</option>
+                            <option value="atendidos">Bienvenida realizada</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Servicio / Reunión</label>
+                        <select
+                          id="filtro-visitas-servicio"
+                          onchange="filtrarPrimerasVisitas()"
+                          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-xs font-bold text-slate-700">
+                            <option value="ALL">Todos los servicios</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end pt-3 border-t border-slate-100">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Acompañamiento</label>
+                        <select
+                          id="filtro-visitas-companions"
+                          onchange="filtrarPrimerasVisitas()"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-xs font-semibold text-slate-700">
+                            <option value="ALL">Cualquiera</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Visita Desde</label>
+                        <input
+                          type="date"
+                          id="filtro-visitas-desde"
+                          onchange="filtrarPrimerasVisitas()"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-xs">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Visita Hasta</label>
+                        <input
+                          type="date"
+                          id="filtro-visitas-hasta"
+                          onchange="filtrarPrimerasVisitas()"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-xs">
+                    </div>
+
+                    <div>
+                        <button
+                          type="button"
+                          onclick="limpiarFiltrosPrimerasVisitas()"
+                          class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition text-xs">
+                            Limpiar Filtros ✖️
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Contenedor de Registros -->
@@ -1853,9 +1933,10 @@
         }
 
         // ==========================================
-        // MÓDULO NUEVO: GESTIÓN DE PRIMERAS VISITAS
+        // MÓDULO ADMINISTRATIVO: GESTIÓN DE PRIMERAS VISITAS
         // ==========================================
         let primerasVisitasCache = [];
+        let primerasVisitasFiltradas = [];
 
         async function cargarPrimerasVisitas() {
             const contenedor = document.getElementById("lista-primeras-visitas");
@@ -1870,7 +1951,8 @@
                 const data = await res.json();
                 primerasVisitasCache = Array.isArray(data) ? data : [];
                 actualizarEstadisticasVisitas();
-                renderizarPrimerasVisitas();
+                poblarFiltrosPrimerasVisitas(primerasVisitasCache);
+                filtrarPrimerasVisitas();
             } catch (err) {
                 console.error("Error al cargar primeras visitas:", err);
                 contenedor.innerHTML = `
@@ -1898,42 +1980,119 @@
             if (elBadge) elBadge.textContent = pendientes;
         }
 
-        function renderizarPrimerasVisitas() {
-            const contenedor = document.getElementById("lista-primeras-visitas");
-            if (!contenedor) return;
+        function poblarFiltrosPrimerasVisitas(lista) {
+            const selectServicio = document.getElementById("filtro-visitas-servicio");
+            const selectCompanions = document.getElementById("filtro-visitas-companions");
 
+            if (selectServicio) {
+                const actualServicio = selectServicio.value;
+                const servicios = [...new Set(lista.map(v => (v.service || "").trim()).filter(Boolean))];
+                selectServicio.innerHTML = `<option value="ALL">Todos los servicios (${lista.length})</option>`;
+                servicios.forEach(srv => {
+                    const count = lista.filter(v => (v.service || "").trim() === srv).length;
+                    selectServicio.innerHTML += `<option value="${escaparHtml(srv)}">${escaparHtml(srv)} (${count})</option>`;
+                });
+                if (servicios.includes(actualServicio)) selectServicio.value = actualServicio;
+            }
+
+            if (selectCompanions) {
+                const actualComp = selectCompanions.value;
+                const companionsList = [...new Set(lista.map(v => (v.companions || "").trim()).filter(Boolean))];
+                selectCompanions.innerHTML = `<option value="ALL">Cualquiera</option>`;
+                companionsList.forEach(comp => {
+                    selectCompanions.innerHTML += `<option value="${escaparHtml(comp)}">${escaparHtml(comp)}</option>`;
+                });
+                if (companionsList.includes(actualComp)) selectCompanions.value = actualComp;
+            }
+        }
+
+        function filtrarPrimerasVisitas() {
             const texto = (document.getElementById("filtro-visitas-texto")?.value || "").toLowerCase().trim();
             const estado = document.getElementById("filtro-visitas-estado")?.value || "todos";
+            const servicioSel = document.getElementById("filtro-visitas-servicio")?.value || "ALL";
+            const compSel = document.getElementById("filtro-visitas-companions")?.value || "ALL";
+            const desde = document.getElementById("filtro-visitas-desde")?.value || "";
+            const hasta = document.getElementById("filtro-visitas-hasta")?.value || "";
 
-            const filtradas = primerasVisitasCache.filter(visita => {
+            const tokens = texto ? texto.split(/\s+/) : [];
+
+            primerasVisitasFiltradas = primerasVisitasCache.filter(visita => {
                 const yaRecibido = Boolean(visita.attended);
                 if (estado === "pendientes" && yaRecibido) return false;
                 if (estado === "atendidos" && !yaRecibido) return false;
 
-                if (!texto) return true;
-                const campoBusqueda = [
-                    visita.name,
-                    visita.phone,
-                    visita.email,
-                    visita.service,
-                    visita.companions,
-                    visita.neighborhood,
-                    visita.notes
-                ].filter(Boolean).join(" ").toLowerCase();
+                if (servicioSel !== "ALL" && (visita.service || "").trim() !== servicioSel) {
+                    return false;
+                }
 
-                return campoBusqueda.includes(texto);
+                if (compSel !== "ALL" && (visita.companions || "").trim() !== compSel) {
+                    return false;
+                }
+
+                const fechaVisita = visita.visit_date ? String(visita.visit_date).slice(0, 10) : "";
+                if (desde && (!fechaVisita || fechaVisita < desde)) return false;
+                if (hasta && (!fechaVisita || fechaVisita > hasta)) return false;
+
+                if (tokens.length > 0) {
+                    const campoBusqueda = [
+                        visita.id,
+                        visita.name,
+                        visita.phone_code,
+                        visita.phone,
+                        visita.email,
+                        visita.service,
+                        visita.companions,
+                        visita.neighborhood,
+                        visita.notes,
+                        yaRecibido ? "recibido atendido bienvenida" : "pendiente por recibir"
+                    ].filter(Boolean).join(" ").toLowerCase();
+
+                    const coincideTodos = tokens.every(tk => campoBusqueda.includes(tk));
+                    if (!coincideTodos) return false;
+                }
+
+                return true;
             });
 
-            if (filtradas.length === 0) {
+            const elFiltradas = document.getElementById("stat-visitas-filtradas");
+            if (elFiltradas) elFiltradas.textContent = primerasVisitasFiltradas.length;
+
+            renderizarPrimerasVisitas(primerasVisitasFiltradas);
+        }
+
+        function limpiarFiltrosPrimerasVisitas() {
+            const elTexto = document.getElementById("filtro-visitas-texto");
+            const elEstado = document.getElementById("filtro-visitas-estado");
+            const elServicio = document.getElementById("filtro-visitas-servicio");
+            const elComp = document.getElementById("filtro-visitas-companions");
+            const elDesde = document.getElementById("filtro-visitas-desde");
+            const elHasta = document.getElementById("filtro-visitas-hasta");
+
+            if (elTexto) elTexto.value = "";
+            if (elEstado) elEstado.value = "todos";
+            if (elServicio) elServicio.value = "ALL";
+            if (elComp) elComp.value = "ALL";
+            if (elDesde) elDesde.value = "";
+            if (elHasta) elHasta.value = "";
+
+            filtrarPrimerasVisitas();
+        }
+
+        function renderizarPrimerasVisitas(lista = primerasVisitasFiltradas) {
+            const contenedor = document.getElementById("lista-primeras-visitas");
+            if (!contenedor) return;
+
+            if (!Array.isArray(lista) || lista.length === 0) {
                 contenedor.innerHTML = `
-                    <div class="col-span-full text-center py-10 bg-white rounded-2xl border border-slate-200">
-                        <p class="text-slate-500 text-sm">No hay registros de primeras visitas que coincidan con el filtro.</p>
+                    <div class="col-span-full text-center py-10 bg-white rounded-2xl border border-slate-200 space-y-3">
+                        <p class="text-slate-500 text-sm">No hay registros de primeras visitas que coincidan con los filtros actuales.</p>
+                        <button type="button" onclick="limpiarFiltrosPrimerasVisitas()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl transition">Restablecer filtros</button>
                     </div>
                 `;
                 return;
             }
 
-            contenedor.innerHTML = filtradas.map(visita => {
+            contenedor.innerHTML = lista.map(visita => {
                 const codigo = (visita.phone_code || "+57").replace("+", "");
                 const telefonoLimpio = String(visita.phone || "").replace(/\D/g, "");
                 const enlaceWhatsApp = `https://wa.me/${codigo}${telefonoLimpio}?text=${encodeURIComponent(
@@ -1951,6 +2110,7 @@
                         <div class="space-y-3">
                             <div class="flex justify-between items-start gap-2">
                                 <div>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase">Registro #${escaparHtml(visita.id ?? "-")}</span>
                                     <h3 class="text-lg font-extrabold text-slate-900">${escaparHtml(visita.name)}</h3>
                                     <p class="text-xs font-semibold text-blue-700 mt-0.5">${escaparHtml(visita.service)}</p>
                                 </div>
@@ -1997,6 +2157,63 @@
             }).join("");
         }
 
+        function exportarPrimerasVisitasExcel() {
+            if (!Array.isArray(primerasVisitasFiltradas) || primerasVisitasFiltradas.length === 0) {
+                alert("No hay registros de primeras visitas en la vista actual para exportar.");
+                return;
+            }
+
+            const escaparCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+            const encabezados = [
+                "ID",
+                "Nombre",
+                "Indicativo",
+                "Telefono",
+                "Correo",
+                "Servicio",
+                "Fecha de Visita",
+                "Acompanamiento",
+                "Barrio",
+                "Observaciones",
+                "Estado",
+                "Fecha de Registro"
+            ];
+
+            const filas = primerasVisitasFiltradas.map(v => {
+                const fechaVisita = v.visit_date ? String(v.visit_date).slice(0, 10) : "";
+                const estadoTexto = v.attended ? "Recibido" : "Pendiente";
+                const fechaRegistro = v.created_at ? new Date(v.created_at).toLocaleString("es-CO") : "";
+
+                return [
+                    escaparCsv(v.id ?? ""),
+                    escaparCsv(v.name ?? ""),
+                    escaparCsv(v.phone_code || "+57"),
+                    escaparCsv(v.phone ?? ""),
+                    escaparCsv(v.email ?? ""),
+                    escaparCsv(v.service ?? ""),
+                    escaparCsv(fechaVisita),
+                    escaparCsv(v.companions ?? ""),
+                    escaparCsv(v.neighborhood ?? ""),
+                    escaparCsv(v.notes ?? ""),
+                    escaparCsv(estadoTexto),
+                    escaparCsv(fechaRegistro)
+                ].join(";");
+            });
+
+            const csvString = "\uFEFF" + [encabezados.map(escaparCsv).join(";"), ...filas].join("\r\n");
+            const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `primeras_visitas_jehova_es_gloria_${new Date().toISOString().split("T")[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
         async function marcarVisitaAtendida(id, attended) {
             try {
                 const res = await fetch(`${API_URL}/api/first-visits/${id}/attended`, {
@@ -2013,7 +2230,8 @@
                     v.id === id ? { ...v, attended } : v
                 );
                 actualizarEstadisticasVisitas();
-                renderizarPrimerasVisitas();
+                poblarFiltrosPrimerasVisitas(primerasVisitasCache);
+                filtrarPrimerasVisitas();
             } catch (err) {
                 console.error("Error al actualizar visita:", err);
                 alert("No se pudo actualizar el estado del visitante.");
@@ -2032,7 +2250,8 @@
 
                 primerasVisitasCache = primerasVisitasCache.filter(v => v.id !== id);
                 actualizarEstadisticasVisitas();
-                renderizarPrimerasVisitas();
+                poblarFiltrosPrimerasVisitas(primerasVisitasCache);
+                filtrarPrimerasVisitas();
             } catch (err) {
                 console.error("Error al eliminar visita:", err);
                 alert("No se pudo eliminar el registro.");
