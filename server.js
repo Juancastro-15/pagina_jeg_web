@@ -21,15 +21,17 @@ const sermonRoutes = require('./src/routes/sermonRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const accountingRoutes = require('./src/routes/accountingRoutes'); 
 const ministryRoutes = require('./src/routes/ministryRoutes');
-const eventRoutes = require('./src/routes/eventRoutes'); // 👈 ¡Importamos las rutas de eventos!
-const prayerRoutes = require('./src/routes/prayerRoutes'); // 👈 ¡Importamos las rutas de oraciones!
+const eventRoutes = require('./src/routes/eventRoutes');
+const prayerRoutes = require('./src/routes/prayerRoutes');
+const firstVisitRoutes = require('./src/routes/firstVisitRoutes'); // 👈 Nueva ruta de primeras visitas
 
 app.use('/api/sermons', sermonRoutes); 
 app.use('/api/auth', authRoutes);     
 app.use('/api/accounting', accountingRoutes); 
 app.use('/api/ministerios', ministryRoutes); 
-app.use('/api/events', eventRoutes); // 👈 ¡Montamos las rutas de eventos en /api/events!
-app.use('/api/prayers', prayerRoutes); // 👈 ¡Montamos las rutas de oraciones en /api/prayers!
+app.use('/api/events', eventRoutes);
+app.use('/api/prayers', prayerRoutes);
+app.use('/api/first-visits', firstVisitRoutes); // 👈 Montamos /api/first-visits
 
 // Puerto del servidor
 const PORT = process.env.PORT || 4000;
